@@ -1,0 +1,512 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ──────────────────────────────────────────
+   Root & Body
+────────────────────────────────────────── */
+:root {
+  --orb-glow: #7C3AED;
+  --track-color: #0a0a1a;
+  --trail-color: linear-gradient(90deg, #7C3AED, #2563EB, #06B6D4);
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background-color: #050510;
+  color: #ffffff;
+  font-family: 'Inter', sans-serif;
+  overflow-x: hidden;
+}
+
+/* ──────────────────────────────────────────
+   Starfield
+────────────────────────────────────────── */
+.starfield {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.star {
+  position: absolute;
+  background: white;
+  border-radius: 50%;
+  animation: twinkle var(--duration, 3s) ease-in-out infinite;
+  animation-delay: var(--delay, 0s);
+}
+
+@keyframes twinkle {
+
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+
+  50% {
+    opacity: 0.15;
+    transform: scale(0.5);
+  }
+}
+
+/* Parallax star layers via JS scroll */
+.stars-layer-1 {
+  will-change: transform;
+}
+
+.stars-layer-2 {
+  will-change: transform;
+}
+
+.stars-layer-3 {
+  will-change: transform;
+}
+
+/* ──────────────────────────────────────────
+   Hero scroll section
+────────────────────────────────────────── */
+.hero-section {
+  height: 220vh;
+  position: relative;
+  background: #050510;
+}
+
+.hero-track {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  width: 100%;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(ellipse 80% 60% at 50% 100%, #1a0533 0%, #050510 70%);
+}
+
+/* ──────────────────────────────────────────
+   Header text (above the track)
+────────────────────────────────────────── */
+.hero-header {
+  position: absolute;
+  top: 8%;
+  left: 0;
+  right: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  z-index: 20;
+}
+
+.hero-tagline {
+  font-family: 'Inter', sans-serif;
+  font-size: clamp(0.65rem, 1.2vw, 0.85rem);
+  font-weight: 500;
+  letter-spacing: 0.35em;
+  text-transform: uppercase;
+  color: #a78bfa;
+  margin-bottom: 1rem;
+  opacity: 0;
+  /* animated in */
+}
+
+.hero-headline {
+  font-family: 'Outfit', sans-serif;
+  font-size: clamp(2.5rem, 6vw, 6rem);
+  font-weight: 900;
+  line-height: 1;
+  text-align: center;
+  background: linear-gradient(135deg, #e0aaff 0%, #c77dff 30%, #7c3aed 60%, #2563eb 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  opacity: 0;
+  /* animated in */
+}
+
+.hero-sub {
+  font-size: clamp(0.8rem, 1.5vw, 1rem);
+  color: #6b7280;
+  margin-top: 1rem;
+  opacity: 0;
+  /* animated in */
+}
+
+/* ──────────────────────────────────────────
+   Orb track strip
+────────────────────────────────────────── */
+.orb-track-wrapper {
+  position: absolute;
+  bottom: 28%;
+  left: 0;
+  width: 100%;
+  height: 160px;
+}
+
+.orb-track-strip {
+  width: 100%;
+  height: 100%;
+  position: relative;
+  background: linear-gradient(180deg,
+      transparent 0%,
+      rgba(13, 13, 43, 0.25) 35%,
+      rgba(13, 13, 43, 0.25) 65%,
+      transparent 100%);
+  overflow: hidden;
+}
+
+/* grid lines */
+.orb-track-strip::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(90deg, rgba(124, 58, 237, 0.08) 1px, transparent 1px),
+    linear-gradient(0deg, rgba(124, 58, 237, 0.08) 1px, transparent 1px);
+  background-size: 40px 40px;
+}
+
+/* animated edge glow */
+.orb-track-strip::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, #7c3aed, #2563eb, #06b6d4, transparent);
+  animation: edge-flow 4s linear infinite;
+}
+
+@keyframes edge-flow {
+  0% {
+    background-position: -200% center;
+  }
+
+  100% {
+    background-position: 200% center;
+  }
+}
+
+/* ──────────────────────────────────────────
+   Orb (the interactive scroll object)
+────────────────────────────────────────── */
+.orb-container {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  transform: translateY(-50%);
+  z-index: 10;
+  will-change: transform;
+}
+
+.orb {
+  width: 100px;
+  height: 100px;
+  position: relative;
+}
+
+/* Core sphere */
+.orb-core {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #c4b5fd, #7c3aed 50%, #2563eb);
+  box-shadow:
+    0 0 20px 6px rgba(124, 58, 237, 0.7),
+    0 0 40px 15px rgba(37, 99, 235, 0.4),
+    0 0 80px 30px rgba(124, 58, 237, 0.2);
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  animation: orb-pulse 2s ease-in-out infinite;
+}
+
+@keyframes orb-pulse {
+
+  0%,
+  100% {
+    box-shadow: 0 0 20px 6px rgba(124, 58, 237, 0.7), 0 0 40px 15px rgba(37, 99, 235, 0.4), 0 0 80px 30px rgba(124, 58, 237, 0.2);
+  }
+
+  50% {
+    box-shadow: 0 0 28px 10px rgba(124, 58, 237, 0.9), 0 0 55px 22px rgba(37, 99, 235, 0.6), 0 0 100px 40px rgba(124, 58, 237, 0.3);
+  }
+}
+
+/* Orbiting ring */
+.orb-ring {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 90px;
+  height: 90px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(124, 58, 237, 0.5);
+  transform: translate(-50%, -50%) rotateX(70deg);
+  animation: ring-spin 4s linear infinite;
+}
+
+.orb-ring::after {
+  content: '';
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  background: #a78bfa;
+  border-radius: 50%;
+  top: -4px;
+  left: 50%;
+  transform: translateX(-50%);
+  box-shadow: 0 0 8px 4px rgba(167, 139, 250, 0.8);
+}
+
+@keyframes ring-spin {
+  from {
+    transform: translate(-50%, -50%) rotateX(70deg) rotateZ(0deg);
+  }
+
+  to {
+    transform: translate(-50%, -50%) rotateX(70deg) rotateZ(360deg);
+  }
+}
+
+/* Speed trail */
+.orb-trail {
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: 100%;
+  width: 0;
+  z-index: 1;
+  background: linear-gradient(90deg,
+      transparent 0%,
+      rgba(37, 99, 235, 0.15) 40%,
+      rgba(124, 58, 237, 0.35) 75%,
+      rgba(167, 139, 250, 0.6) 95%,
+      transparent 100%);
+  pointer-events: none;
+}
+
+/* ──────────────────────────────────────────
+   Letter reveal row
+────────────────────────────────────────── */
+.letter-row {
+  position: absolute;
+  bottom: 14%;
+  left: 0;
+  right: 0;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: clamp(4px, 1.2vw, 18px);
+  z-index: 5;
+  pointer-events: none;
+}
+
+.rev-letter {
+  font-family: 'Outfit', sans-serif;
+  font-size: clamp(1.8rem, 4.5vw, 5.5rem);
+  font-weight: 900;
+  color: #ffffff;
+  opacity: 0;
+  text-shadow:
+    0 0 20px rgba(124, 58, 237, 0.9),
+    0 0 40px rgba(37, 99, 235, 0.6);
+  transition: opacity 0.15s ease-out, text-shadow 0.15s ease-out;
+  will-change: opacity;
+  letter-spacing: 0.02em;
+}
+
+.rev-letter.space {
+  width: 1.5rem;
+}
+
+/* ──────────────────────────────────────────
+   Stats cards
+────────────────────────────────────────── */
+.stat-card {
+  position: absolute;
+  z-index: 15;
+  opacity: 0;
+  will-change: opacity, transform;
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 16px;
+  padding: 1.25rem 1.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 160px;
+}
+
+.stat-card .stat-num {
+  font-family: 'Outfit', sans-serif;
+  font-size: clamp(2rem, 3.5vw, 3.5rem);
+  font-weight: 800;
+  line-height: 1;
+}
+
+.stat-card .stat-desc {
+  font-size: 0.75rem;
+  font-weight: 400;
+  line-height: 1.4;
+  opacity: 0.8;
+}
+
+/* individual card accents */
+.stat-card-1 {
+  background: rgba(124, 58, 237, 0.2);
+  color: #e9d5ff;
+}
+
+.stat-card-1 .stat-num {
+  color: #c4b5fd;
+}
+
+.stat-card-2 {
+  background: rgba(6, 182, 212, 0.15);
+  color: #cffafe;
+}
+
+.stat-card-2 .stat-num {
+  color: #67e8f9;
+}
+
+.stat-card-3 {
+  background: rgba(236, 72, 153, 0.2);
+  color: #fce7f3;
+}
+
+.stat-card-3 .stat-num {
+  color: #f9a8d4;
+}
+
+.stat-card-4 {
+  background: rgba(16, 185, 129, 0.2);
+  color: #d1fae5;
+}
+
+.stat-card-4 .stat-num {
+  color: #6ee7b7;
+}
+
+/* ──────────────────────────────────────────
+   Scroll indicator
+────────────────────────────────────────── */
+.scroll-indicator {
+  position: absolute;
+  bottom: 2.5rem;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  opacity: 0;
+  animation: fade-in-up 1s ease 2.5s forwards;
+  z-index: 30;
+}
+
+.scroll-indicator span {
+  font-size: 0.65rem;
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+  color: #6b7280;
+}
+
+.scroll-mouse {
+  width: 22px;
+  height: 34px;
+  border: 2px solid rgba(124, 58, 237, 0.6);
+  border-radius: 12px;
+  position: relative;
+}
+
+.scroll-mouse::after {
+  content: '';
+  position: absolute;
+  top: 5px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 4px;
+  height: 8px;
+  background: #7c3aed;
+  border-radius: 2px;
+  animation: mouse-scroll 1.5s ease-in-out infinite;
+}
+
+@keyframes mouse-scroll {
+  0% {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+
+  100% {
+    opacity: 0;
+    transform: translateX(-50%) translateY(12px);
+  }
+}
+
+@keyframes fade-in-up {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 10px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+}
+
+/* ──────────────────────────────────────────
+   Below-fold section
+────────────────────────────────────────── */
+.below-fold {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(ellipse 60% 50% at 50% 0%, #1a0533 0%, #050510 60%);
+  padding: 6rem 2rem;
+}
+
+.below-fold-inner {
+  max-width: 800px;
+  text-align: center;
+}
+
+.below-fold-inner h2 {
+  font-family: 'Outfit', sans-serif;
+  font-size: clamp(2rem, 4vw, 3.5rem);
+  font-weight: 800;
+  background: linear-gradient(135deg, #e0aaff, #7c3aed, #2563eb);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  margin-bottom: 1.5rem;
+}
+
+.below-fold-inner p {
+  color: #6b7280;
+  font-size: 1.1rem;
+  line-height: 1.8;
+}
+
+/* Utility */
+.will-change-transform {
+  will-change: transform;
+}
